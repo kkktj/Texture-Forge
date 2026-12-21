@@ -27,8 +27,7 @@ typedef struct tf_scene {
 } tf_scene;
 
 tf_result tf_scene_init(tf_scene* scene);
-TF_NODISCARD tf_result tf_scene_create_uv_sphere(tf_scene* scene,
-                                                  const tf_scene_sphere_desc* desc);
+TF_NODISCARD tf_result tf_scene_create_uv_sphere(tf_scene* scene, const tf_scene_sphere_desc* desc);
 void tf_scene_shutdown(tf_scene* scene);
 
 #endif /* TF_SCENE_H */

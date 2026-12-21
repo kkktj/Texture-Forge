@@ -4,10 +4,9 @@
 #include <math.h>
 #include <string.h>
 
-static tf_scene_vertex make_sphere_vertex(float radius, float theta, float phi,
-                                           uint32_t longitude, uint32_t latitude,
-                                           uint32_t longitude_segments,
-                                           uint32_t latitude_segments) {
+static tf_scene_vertex make_sphere_vertex(float radius, float theta, float phi, uint32_t longitude,
+                                          uint32_t latitude, uint32_t longitude_segments,
+                                          uint32_t latitude_segments) {
     const float sin_theta = sinf(theta);
     const float nx = sin_theta * cosf(phi);
     const float ny = cosf(theta);
@@ -31,7 +30,7 @@ tf_result tf_scene_init(tf_scene* scene) {
 }
 
 TF_NODISCARD tf_result tf_scene_create_uv_sphere(tf_scene* scene,
-                                                  const tf_scene_sphere_desc* desc) {
+                                                 const tf_scene_sphere_desc* desc) {
     if (!scene || !scene->alloc || !desc || !(desc->radius > 0.0f) || desc->radius > FLT_MAX ||
         desc->longitude_segments < 3u || desc->latitude_segments < 2u) {
         TF_FAIL(TF_ERR_INVALID_ARG,
@@ -46,8 +45,8 @@ TF_NODISCARD tf_result tf_scene_create_uv_sphere(tf_scene* scene,
     size_t index_bytes = 0u;
     const size_t ring_count = (size_t)desc->latitude_segments - 1u;
     tf_result res = tf_add_overflow_sz((size_t)desc->longitude_segments, 1u, &ring_stride);
-    if (res != TF_OK || (res = tf_mul_overflow_sz(ring_count, ring_stride, &ring_vertex_count)) !=
-                            TF_OK ||
+    if (res != TF_OK ||
+        (res = tf_mul_overflow_sz(ring_count, ring_stride, &ring_vertex_count)) != TF_OK ||
         (res = tf_add_overflow_sz(ring_vertex_count, 2u, &vertex_count)) != TF_OK ||
         (res = tf_mul_overflow_sz((size_t)desc->longitude_segments, ring_count, &index_count)) !=
             TF_OK ||
@@ -67,24 +66,28 @@ TF_NODISCARD tf_result tf_scene_create_uv_sphere(tf_scene* scene,
     }
 
     const float pi = acosf(-1.0f);
-    vertices[0] = (tf_scene_vertex){.position = {0.0f, desc->radius, 0.0f},
-                                    .normal = {0.0f, 1.0f, 0.0f},
-                                    .uv = {0.5f, 0.0f}};
+    vertices[0] = (tf_scene_vertex){
+        .position = {0.0f, desc->radius, 0.0f},
+        .normal = {0.0f, 1.0f, 0.0f},
+        .uv = {0.5f, 0.0f},
+    };
     const uint32_t ring_stride_u32 = desc->longitude_segments + 1u;
     for (uint32_t lat = 1u; lat < desc->latitude_segments; ++lat) {
         const float theta = pi * (float)lat / (float)desc->latitude_segments;
         const uint32_t ring_base = 1u + (lat - 1u) * ring_stride_u32;
         for (uint32_t lon = 0u; lon <= desc->longitude_segments; ++lon) {
             const float phi = 2.0f * pi * (float)lon / (float)desc->longitude_segments;
-            vertices[ring_base + lon] = make_sphere_vertex(
-                desc->radius, theta, phi, lon, lat, desc->longitude_segments,
-                desc->latitude_segments);
+            vertices[ring_base + lon] =
+                make_sphere_vertex(desc->radius, theta, phi, lon, lat, desc->longitude_segments,
+                                   desc->latitude_segments);
         }
     }
     const uint32_t bottom_index = (uint32_t)(vertex_count - 1u);
-    vertices[bottom_index] = (tf_scene_vertex){.position = {0.0f, -desc->radius, 0.0f},
-                                               .normal = {0.0f, -1.0f, 0.0f},
-                                               .uv = {0.5f, 1.0f}};
+    vertices[bottom_index] = (tf_scene_vertex){
+        .position = {0.0f, -desc->radius, 0.0f},
+        .normal = {0.0f, -1.0f, 0.0f},
+        .uv = {0.5f, 1.0f},
+    };
 
     size_t index_at = 0u;
     const uint32_t first_ring = 1u;

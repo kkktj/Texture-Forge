@@ -62,14 +62,15 @@ UTEST(scene, configurable_uv_sphere_mesh) {
     }
     for (uint32_t i = 0u; i < scene.vertex_count; ++i) {
         const tf_vec3 normal = scene.vertices[i].normal;
-        const float len_sq =
-            (normal.x * normal.x) + (normal.y * normal.y) + (normal.z * normal.z);
+        const float len_sq = (normal.x * normal.x) + (normal.y * normal.y) + (normal.z * normal.z);
         ASSERT_NEAR(len_sq, 1.0f, 1.0e-5f);
     }
 
-    const tf_scene_sphere_desc invalid = {.radius = 1.0f,
-                                           .longitude_segments = 2u,
-                                           .latitude_segments = 8u};
+    const tf_scene_sphere_desc invalid = {
+        .radius = 1.0f,
+        .longitude_segments = 2u,
+        .latitude_segments = 8u,
+    };
     ASSERT_EQ(tf_scene_create_uv_sphere(&scene, &invalid), TF_ERR_INVALID_ARG);
     ASSERT_EQ(scene.vertex_count, 121u);
     ASSERT_EQ(scene.index_count, 672u);

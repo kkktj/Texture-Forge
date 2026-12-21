@@ -105,7 +105,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           New-Item -ItemType Directory -Force -Path "build\fuzz" | Out-Null
-          clang-cl /std:c17 /TC /MD /W4 /WX -Wno-missing-braces -fsanitize=fuzzer,undefined `
+          clang-cl /std:c17 /TC /MD /W4 /WX -Wno-missing-braces '-fsanitize=fuzzer,undefined' `
             -DUNICODE -D_UNICODE -I"src" -I"shaders/shared" `
             tests/fuzz_cli_str.c src/core/*.c `
             /Fe:"build\fuzz\tf_fuzz_smoke.exe" /link kernel32.lib
